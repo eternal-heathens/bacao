@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/wenfengz/Desktop/bacao/**)",
+      "Read(//c/Users/wenfengz/Desktop//**)",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --yes)",
+      "Bash(mv d:/project/bacao/SPEC.md /tmp/SPEC.md)",
+      "Bash(npx create-next-app@latest d:/project/bacao --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --yes)"
+    ]
+  }
+}
