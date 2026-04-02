@@ -1,26 +1,322 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ========================================
+   EASTERN ELEGANCE DESIGN SYSTEM
+   东方雅韵 - 现代东方美学
+   ======================================== */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Core Colors - 墨韵系列 - 深色版本提高对比度 */
+  --color-ink: #0d0d1a;           /* 深墨 - 主文字 */
+  --color-ink-light: #1a1a2e;     /* 淡墨 - 次要文字 */
+  --color-coral: #e07850;         /* 珊瑚红 - 强调/CTA */
+  --color-coral-dark: #b85a35;    /* 深珊瑚 - 更深 */
+  --color-jade: #1e4d3a;         /* 翠玉 - 成功/正面 - 更深 */
+  --color-gold: #9a7209;          /* 古金 - 高亮/推荐 - 更深 */
+  --color-ivory: #faf8f5;         /* 象牙白 - 主背景 */
+  --color-paper: #f0ede6;         /* 宣纸色 - 次背景 - 稍深 */
+  --color-mist: #d5d1c8;          /* 雾色 - 边框/分割 - 稍深 */
+
+  /* Semantic Colors */
+  --color-primary: var(--color-ink);
+  --color-primary-dark: var(--color-ink-light);
+  --color-secondary: var(--color-coral);
+  --color-secondary-dark: var(--color-coral-dark);
+  --color-background: var(--color-ivory);
+  --color-surface: #ffffff;
+  --color-text-primary: #0d0d1a;  /* 更深的文字颜色 */
+  --color-text-secondary: #1a1a2e;
+  --color-text-muted: #4a4a58;     /* 更深的灰色文字 */
+  --color-border: #c5c1b8;
+  --color-success: var(--color-jade);
+  --color-warning: var(--color-gold);
+  --color-error: #b83a3a;
+
+  /* Font families - 使用衬线与无衬线混搭 */
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "ZCOOL XiaoWei", "Ma Shan Zheng", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   BASE STYLES
+   ======================================== */
+
+:root {
+  --background: var(--color-ivory);
+  --foreground: var(--color-ink);
 }
 
 body {
-  background: var(--background);
+  background: var(--color-ivory);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+/* 纸张纹理效果 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+/* ========================================
+   ANIMATION KEYFRAMES
+   ======================================== */
+
+/* 墨韵渐入 - 优雅的淡入效果 */
+@keyframes inkFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 墨韵扩散 - 环形扩散效果 */
+@keyframes inkBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 墨韵流动 - 柔和的浮动效果 */
+@keyframes inkFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 墨韵脉动 - 优雅的脉动 */
+@keyframes inkPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* 书写效果 - 用于标题 */
+@keyframes brushWrite {
+  0% {
+    width: 0;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+/* 渐变流动 */
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ========================================
+   ANIMATION CLASSES
+   ======================================== */
+
+.animate-ink-fade-in {
+  animation: inkFadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ink-bloom {
+  animation: inkBloom 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-ink-float {
+  animation: inkFloat 3s ease-in-out infinite;
+}
+
+.animate-ink-pulse {
+  animation: inkPulse 2.5s ease-in-out infinite;
+}
+
+/* 延迟动画 - 用于交错效果 */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+.delay-700 { animation-delay: 700ms; }
+.delay-800 { animation-delay: 800ms; }
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+/* 文字渐变 */
+.text-gradient {
+  background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-coral) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 玻璃拟态卡片 */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 4px 24px rgba(26, 26, 46, 0.06),
+    0 1px 2px rgba(26, 26, 46, 0.04);
+}
+
+/* 宣纸质感卡片 */
+.paper-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-mist);
+  box-shadow: 0 2px 12px rgba(26, 26, 46, 0.04);
+  position: relative;
+  overflow: visible;
+}
+
+.paper-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* 边框装饰 - 左侧竖线 */
+.border-decor-left {
+  position: relative;
+}
+
+.border-decor-left::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--color-coral) 0%, var(--color-gold) 100%);
+  border-radius: 2px;
+}
+
+/* 底部装饰线 */
+.decor-line-bottom {
+  position: relative;
+}
+
+.decor-line-bottom::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-coral), transparent);
+}
+
+/* 悬浮阴影 */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(26, 26, 46, 0.12);
+}
+
+/* 渐变边框 */
+.gradient-border {
+  position: relative;
+  background: white;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--color-coral), var(--color-gold));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 骨架屏 */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-mist) 25%, var(--color-paper) 50%, var(--color-mist) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ========================================
+   CUSTOM SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-mist);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c5c2ba;
+}
+
+/* ========================================
+   SELECTION
+   ======================================== */
+
+::selection {
+  background: var(--color-coral);
+  color: white;
 }

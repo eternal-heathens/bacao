@@ -1,0 +1,173 @@
+// Product Discovery Platform - Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  queries      UserQuery[]
+  savedQueries SavedQuery[]
+}
+
+model CategorySchema {
+  id              String   @id @default(cuid())
+  categorySlug    String
+  categoryName    String
+  regionCode      String   @default("CN")
+  versionNumber   Int      @default(1)
+  status          SchemaStatus @default(draft)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastValidatedAt DateTime @default(now())
+
+  parameters SchemaParameter[]
+
+  @@index([categorySlug])
+  @@unique([categorySlug, regionCode])
+}
+
+enum SchemaStatus {
+  active
+  stale
+  draft
+}
+
+model SchemaParameter {
+  id                          String   @id @default(cuid())
+  schemaId                    String
+  parameterName               String
+  parameterLabel              String
+  unit                        String?
+  standardReference           String?
+  recommendedRange            String?
+  plainLanguageExplanation    String
+  sourceUrl                   String?
+  confidenceScore             Float
+  sourceTier                  Int      @default(2)
+  sortOrder                   Int      @default(0)
+
+  schema CategorySchema @relation(fields: [schemaId], references: [id], onDelete: Cascade)
+
+  @@index([schemaId])
+}
+
+model UserQuery {
+  id          String   @id @default(cuid())
+  userId      String?
+  queryText   String
+  categorySlug String
+  regionCode  String   @default("CN")
+  filterParams Json?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  savedQuery  SavedQuery?
+
+  @@index([userId])
+  @@index([categorySlug])
+}
+
+model SavedQuery {
+  id          String   @id @default(cuid())
+  userId      String
+  queryId     String   @unique
+  title       String?
+  shareToken  String   @unique @default(cuid())
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query       UserQuery @relation(fields: [queryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([shareToken])
+}
+
+// AI Provider Configuration
+model AIProvider {
+  id          String   @id @default(cuid())
+  name        String   // e.g., "openai", "anthropic", "siliconflow"
+  displayName String   // e.g., "OpenAI", "Anthropic Claude", "硅基流动"
+  apiKey      String   // encrypted
+  apiUrl      String   // API endpoint URL
+  model       String   // default model name
+  isActive    Boolean  @default(false)
+  isDefault   Boolean  @default(false)
+  priority    Int      @default(0) // higher = more preferred
+  config      Json?    // additional config like temperature, maxTokens
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  aiApiKeys   AIApiKey[]
+  aiUsages    AIUsage[]
+
+  @@unique([name])
+  @@index([isActive])
+}
+
+// AI API Key (for key rotation and history)
+model AIApiKey {
+  id          String   @id @default(cuid())
+  providerId   String
+  apiKey      String
+  label       String?  // e.g., "production", "development"
+  isActive    Boolean  @default(true)
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  provider    AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+}
+
+// AI Usage Tracking
+model AIUsage {
+  id          String   @id @default(cuid())
+  providerId  String
+  model       String
+  tokensUsed  Int      @default(0)
+  cost        Float    @default(0)
+  requestType String   // e.g., "schema_generation", "recommendation"
+  queryText   String?
+  responseTime Int?    // milliseconds
+  success     Boolean  @default(true)
+  errorMsg    String?  @db.LongText
+  createdAt   DateTime @default(now())
+
+  provider    AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@index([createdAt])
+}
+
+// Product Recommendations - stores AI-generated product recommendations
+model ProductRecommendation {
+  id            String   @id @default(cuid())
+  schemaId      String
+  categorySlug  String
+  regionCode    String   @default("CN")
+  productName   String
+  reason        String   @db.LongText
+  price         String?
+  highlights    Json?    // Array of strings
+  queryText     String?  // Original user query
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([categorySlug])
+  @@index([schemaId])
+  @@index([createdAt])
+}
